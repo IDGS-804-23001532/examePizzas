@@ -1,0 +1,108 @@
+{% extends 'layout.html' %}
+{% block container %}
+<div class="max-w-4xl mx-auto mt-8 px-4">
+
+  <h1 class="text-2xl font-bold text-gray-800 dark:text-white mb-6">Consulta de ventas</h1>
+
+  <!-- Filtros -->
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
+
+    <!-- Por día -->
+    <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-5">
+      <h2 class="text-sm font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide mb-3">Por día de la semana</h2>
+      <form method="GET" action="{{ url_for('ventas.list_ventas') }}" class="flex gap-2">
+        <input type="hidden" name="tipo" value="dia">
+        <select name="valor"
+                class="flex-1 px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-red-500 focus:border-red-500">
+          <option value="">Selecciona un dia</option>
+          {% for d in ['lunes', 'martes', 'miercoles', 'jueves', 'viernes', 'sabado', 'domingo'] %}
+          <option value="{{ d }}" {% if tipo == 'dia' and valor|lower == d %}selected{% endif %}>{{ d|capitalize }}</option>
+          {% endfor %}
+        </select>
+        <button type="submit"
+                class="px-4 py-2 bg-red-600 hover:bg-red-700 text-white text-sm font-medium rounded-lg">
+          Buscar
+        </button>
+      </form>
+    </div>
+
+    <!-- Por mes -->
+    <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-5">
+      <h2 class="text-sm font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide mb-3">Por mes</h2>
+      <form method="GET" action="{{ url_for('ventas.list_ventas') }}" class="flex gap-2">
+        <input type="hidden" name="tipo" value="mes">
+        <select name="valor"
+                class="flex-1 px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-red-500 focus:border-red-500">
+          <option value="">Selecciona un mes</option>
+          {% for m in ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'] %}
+          <option value="{{ m }}" {% if tipo == 'mes' and valor|lower == m %}selected{% endif %}>{{ m|capitalize }}</option>
+          {% endfor %}
+        </select>
+        <button type="submit"
+                class="px-4 py-2 bg-red-600 hover:bg-red-700 text-white text-sm font-medium rounded-lg">
+          Buscar
+        </button>
+      </form>
+    </div>
+
+  </div>
+
+  <!-- Error -->
+  {% if error %}
+  <div class="mb-4 px-4 py-3 rounded-lg bg-red-100 border border-red-400 text-red-700 text-sm">
+    {{ error }}
+  </div>
+  {% endif %}
+
+  <!-- Cabecera de resultados -->
+  {% if tipo %}
+  <div class="flex items-center justify-between mb-3">
+    <p class="text-sm text-gray-500 dark:text-gray-400">
+      {% if tipo == 'dia' %}Ventas del día <span class="font-semibold text-gray-800 dark:text-white capitalize">{{ valor }}</span>
+      {% elif tipo == 'mes' %}Ventas de <span class="font-semibold text-gray-800 dark:text-white capitalize">{{ valor }}</span>
+      {% endif %}
+      — <span class="font-semibold">{{ pedidos|length }}</span> pedido(s)
+    </p>
+    <a href="{{ url_for('ventas.list_ventas') }}"
+       class="text-sm text-red-600 hover:underline dark:text-red-400">Ver todos</a>
+  </div>
+  {% endif %}
+
+  <!-- Tabla -->
+  {% if pedidos %}
+  <div class="relative overflow-x-auto rounded-lg shadow mb-4">
+    <table class="w-full text-sm text-left text-gray-500 dark:text-gray-400">
+      <thead class="text-xs text-gray-700 uppercase bg-gray-100 dark:bg-gray-700 dark:text-gray-400">
+        <tr>
+          <th class="px-6 py-3">#</th>
+          <th class="px-6 py-3">Fecha</th>
+          <th class="px-6 py-3">Cliente</th>
+          <th class="px-6 py-3 text-right">Total</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in pedidos %}
+        <tr class="bg-white border-b dark:bg-gray-800 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700">
+          <td class="px-6 py-4 font-medium text-gray-900 dark:text-white">{{ p.id_pedido }}</td>
+          <td class="px-6 py-4">{{ p.fecha.strftime('%d/%m/%Y') }}</td>
+          <td class="px-6 py-4">{{ p.cliente.nombre }}</td>
+          <td class="px-6 py-4 text-right font-medium text-gray-900 dark:text-white">${{ '%.2f'|format(p.total) }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Total acumulado -->
+  <div class="flex justify-end">
+    <div class="bg-red-600 text-white rounded-lg px-6 py-3 text-sm font-semibold">
+      Total acumulado: ${{ '%.2f'|format(total) }}
+    </div>
+  </div>
+
+  {% elif not error %}
+  <p class="text-gray-500 dark:text-gray-400 text-sm">No hay ventas para mostrar.</p>
+  {% endif %}
+
+</div>
+{% endblock %}

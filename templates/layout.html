@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Pizzería</title>
+    <link
+      rel="stylesheet"
+      href="{{url_for('static',filename='dist/output.css')}}"
+    />
+  </head>
+  <body class="bg-gray-50 dark:bg-gray-900 pb-24">
+
+    <!-- NAVBAR -->
+    <nav class="bg-red-700 border-red-800 px-2 sm:px-4 py-2.5 dark:bg-gray-900">
+      <div class="container flex flex-wrap items-center justify-between mx-auto">
+
+        <!-- Logo / nombre -->
+        <a href="{{ url_for('pedidos.menu') }}" class="flex items-center gap-2">
+          <span class="text-2xl"><svg class="w-6 h-6 text-gray-800 dark:text-white" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">
+  <g clip-path="url(#a)">
+    <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m10.4149 10.7623.0005.0109m3.0868 3.0764.0005.0108M8.91554 15.349l.00046.0108m-.8276-8.44549L4.39857 19.9133l12.95163-3.7371m-.8271-8.43475c2.0971 2.09707 3.269 4.77055 3.5172 7.51635.067.7413-.4619 1.3752-1.1869 1.5293-1.0146.2158-1.9613-.5811-2.0926-1.615-.2412-1.9-.9437-3.5721-2.52-5.1484-1.5779-1.57793-3.3173-2.3457-5.25302-2.61955-1.02139-.1445-1.79555-1.1099-1.5387-2.10314.17236-.66653.76818-1.14208 1.45754-1.08543 2.78088.22851 5.49388 1.40332 7.61648 3.52587Z"/>
+  </g>
+  <defs>
+    <clipPath id="a">
+      <path fill="#fff" d="M0 0h24v24H0z"/>
+    </clipPath>
+  </defs>
+</svg>
+</span>
+          <span class="self-center text-xl font-bold whitespace-nowrap text-white">
+            Pizzería
+          </span>
+        </a>
+
+        <!-- Botón hamburguesa (móvil) -->
+        <button
+          data-collapse-toggle="navbar-pizzeria"
+          type="button"
+          class="inline-flex items-center p-2 text-sm text-white rounded-lg md:hidden hover:bg-red-800 focus:outline-none focus:ring-2 focus:ring-white"
+          aria-controls="navbar-pizzeria"
+          aria-expanded="false"
+        >
+          <span class="sr-only">Abrir menú</span>
+          <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20"
+               xmlns="http://www.w3.org/2000/svg">
+            <path fill-rule="evenodd"
+              d="M3 5a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zM3 10a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zM3 15a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1z"
+              clip-rule="evenodd"/>
+          </svg>
+        </button>
+
+        <!-- Links de navegación -->
+        <div class="items-center justify-between hidden w-full md:flex md:w-auto" id="navbar-pizzeria">
+          <ul class="flex flex-col p-4 mt-4 border border-red-600 rounded-lg bg-red-800
+                     md:flex-row md:space-x-6 md:mt-0 md:text-sm md:font-medium md:border-0 md:bg-transparent">
+            <li>
+              <a href="{{ url_for('pedidos.menu') }}"
+                 class="block py-2 pl-3 pr-4 text-white rounded-sm hover:bg-red-600 md:hover:bg-transparent md:hover:text-yellow-300 md:p-0">
+                Inicio
+              </a>
+            </li>
+            <li>
+              <a href="{{ url_for('clientes.list_clientes') }}"
+                 class="block py-2 pl-3 pr-4 text-white rounded-sm hover:bg-red-600 md:hover:bg-transparent md:hover:text-yellow-300 md:p-0">
+                Clientes
+              </a>
+            </li>
+            
+            <li>
+              <a href="{{ url_for('ventas.list_ventas') }}"
+                 class="block py-2 pl-3 pr-4 text-white rounded-sm hover:bg-red-600 md:hover:bg-transparent md:hover:text-yellow-300 md:p-0">
+                Ventas
+              </a>
+            </li>
+            <li>
+              <a href="{{ url_for('pedidos.menu') }}"
+                 class="block py-2 pl-3 pr-4 text-white rounded-sm hover:bg-red-600 md:hover:bg-transparent md:hover:text-yellow-300 md:p-0">
+                Pedidos
+              </a>
+            </li>
+          </ul>
+        </div>
+
+      </div>
+    </nav>
+
+    <!-- FLASH MESSAGES -->
+    <div class="max-w-4xl mx-auto mt-4 px-4">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          {% for category, message in messages %}
+            <div class="mb-3 rounded-lg border px-4 py-3
+              {% if category == 'error' %}
+                bg-red-100 border-red-500 text-red-700
+              {% elif category == 'success' %}
+                bg-green-100 border-green-500 text-green-700
+              {% elif category == 'warning' %}
+                bg-yellow-100 border-yellow-500 text-yellow-700
+              {% else %}
+                bg-blue-100 border-blue-500 text-blue-700
+              {% endif %}
+            ">
+              {{ message }}
+            </div>
+          {% endfor %}
+        {% endif %}
+      {% endwith %}
+    </div>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <div class="w-full px-4">
+      {% block container %}{% endblock %}
+    </div>
+
+  
+   
+
+      </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/flowbite@3.1.2/dist/flowbite.min.js"></script>
+  </body>
+</html>
